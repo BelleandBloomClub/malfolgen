@@ -3,6 +3,12 @@ services:
     image: ${IMAGE:-malfolgen-game:latest}
     container_name: malfolgen-game
     restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+    security_opt:
+      - no-new-privileges:true
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1/healthz || exit 1"]
       interval: 30s
@@ -30,4 +36,3 @@ services:
 volumes:
   caddy_data:
   caddy_config:
-

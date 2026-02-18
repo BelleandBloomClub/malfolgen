@@ -2,6 +2,18 @@
 
 Das Spiel wird als statische Website mit Nginx ausgeliefert und ist damit auf iPad, Handy und Desktop ueber eine URL nutzbar.
 
+## Sicherheits-Setup
+
+- Ausgeliefert werden nur Dateien aus `public/` (nicht das gesamte Repo).
+- Nginx blockt sensible Pfade/Dateitypen wie `/.git`, `/.env`, `backups`, `logs`, `*.log`, `*.bak`, `*.sql`.
+- Der Web-Container laeuft `read_only` mit `no-new-privileges`.
+
+Wenn ihr lokal per Volume mounten wollt, dann nur:
+
+```bash
+- ./public:/usr/share/nginx/html:ro
+```
+
 ## Lokal starten
 
 ```bash

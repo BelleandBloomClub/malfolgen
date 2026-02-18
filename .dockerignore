@@ -2,4 +2,15 @@
 .gitignore
 README.md
 docker-compose.yml
+docker-compose.server.yml
+docker-compose.https.yml
 
+.env
+.env.*
+*.log
+*.sql
+*.sqlite*
+*.bak
+
+backups/
+logs/
