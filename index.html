@@ -1,0 +1,1421 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Malfolgen Abenteuer</title>
+  <style>
+    :root {
+      --sky: #d7f4ff;
+      --sea: #58c4dd;
+      --sand: #ffd98e;
+      --coral: #ff7d5f;
+      --leaf: #2b8d66;
+      --ink: #173042;
+      --card: #fffdf7;
+      --ok: #23835f;
+      --bad: #c3463d;
+      --glow: #fff3cc;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Trebuchet MS", "Verdana", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 90% 8%, #ffffff88 0, #ffffff00 35%),
+        radial-gradient(circle at 12% 18%, #ffffff99 0, #ffffff00 28%),
+        linear-gradient(180deg, var(--sky) 0 42%, var(--sea) 42% 72%, var(--sand) 72% 100%);
+      padding: 18px;
+    }
+
+    .shell {
+      max-width: 980px;
+      margin: 0 auto;
+      background: #ffffffea;
+      border: 3px solid #ffffff;
+      border-radius: 24px;
+      box-shadow: 0 16px 44px #0f4a5d3b;
+      overflow: hidden;
+    }
+
+    .top {
+      padding: 18px 20px 12px;
+      background: linear-gradient(120deg, #fef2d8, #fff9ea 45%, #dcf7ff);
+      border-bottom: 2px dashed #e7c980;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.45rem, 2.7vw, 2.1rem);
+      letter-spacing: 0.02em;
+    }
+
+    .sub {
+      margin: 0;
+      color: #2f586f;
+      font-size: 0.98rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      padding: 14px 20px 10px;
+      background: #f7fdff;
+    }
+
+    .stat {
+      background: white;
+      border: 2px solid #dbeef4;
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+      line-height: 1.25;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .label {
+      display: block;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #547286;
+    }
+
+    .value {
+      font-size: 1.16rem;
+      font-weight: 700;
+    }
+
+    .stat.score-bump {
+      animation: score-bump 0.35s ease-out;
+    }
+
+    .stat.on-fire {
+      border-color: #f2a33b;
+      background: linear-gradient(180deg, #fff8ea, #ffe9be);
+      animation: fire-pulse 0.9s ease-in-out infinite;
+    }
+
+    .stat.on-fire .value {
+      color: #bd4f20;
+    }
+
+    .stat.on-fire::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: -8px;
+      width: 46px;
+      height: 24px;
+      transform: translateX(-50%);
+      background: radial-gradient(circle at 50% 80%, #ffd26d 0 28%, #ff9a3e 45%, #ff6b3a 70%, transparent 74%);
+      opacity: 0.84;
+      animation: flame-flicker 0.55s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .play {
+      padding: 12px 20px 20px;
+      display: grid;
+      gap: 12px;
+      position: relative;
+    }
+
+    .scene {
+      position: relative;
+      height: 140px;
+      border-radius: 16px;
+      border: 2px solid #d3e9f1;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 85% 18%, #fff3bf 0 8%, transparent 9%),
+        linear-gradient(180deg, #d7f2ff 0 52%, #54c2dc 52% 100%);
+    }
+
+    .sunrise-flash {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background:
+        radial-gradient(circle at 50% 65%, #fff6b5cc 0 10%, transparent 50%),
+        linear-gradient(180deg, #ffe9b688 0 45%, transparent 100%);
+      z-index: 8;
+    }
+
+    .sunrise-flash.play {
+      animation: sunrise-flash 1.2s ease-out;
+    }
+
+    .scene-cloud {
+      position: absolute;
+      top: 12px;
+      width: 88px;
+      height: 28px;
+      border-radius: 999px;
+      background: #ffffffcc;
+      filter: blur(0.3px);
+      animation: cloud-drift 22s linear infinite;
+    }
+
+    .scene-cloud::before,
+    .scene-cloud::after {
+      content: "";
+      position: absolute;
+      background: #ffffffcc;
+      border-radius: 999px;
+    }
+
+    .scene-cloud::before {
+      width: 34px;
+      height: 22px;
+      left: 12px;
+      top: -10px;
+    }
+
+    .scene-cloud::after {
+      width: 30px;
+      height: 18px;
+      right: 12px;
+      top: -8px;
+    }
+
+    .scene-cloud.b {
+      top: 40px;
+      width: 72px;
+      height: 22px;
+      animation-duration: 30s;
+      animation-delay: -9s;
+      opacity: 0.82;
+    }
+
+    .waves {
+      position: absolute;
+      left: -25%;
+      right: -25%;
+      height: 28px;
+      bottom: 34px;
+      border-radius: 100% 100% 0 0;
+      opacity: 0.6;
+      animation: wave-slide 6s linear infinite;
+    }
+
+    .waves.w2 {
+      bottom: 24px;
+      opacity: 0.5;
+      animation-duration: 8s;
+      animation-direction: reverse;
+    }
+
+    .waves.w1 {
+      background:
+        radial-gradient(18px 12px at 9px 16px, #8ee0f1 98%, transparent 100%) repeat-x;
+      background-size: 34px 22px;
+    }
+
+    .waves.w2 {
+      background:
+        radial-gradient(18px 12px at 9px 16px, #6dd1e8 98%, transparent 100%) repeat-x;
+      background-size: 30px 20px;
+    }
+
+    .island {
+      position: absolute;
+      left: 52%;
+      bottom: 18px;
+      width: 210px;
+      height: 72px;
+      transform: translateX(-50%);
+      border-radius: 70% 70% 45% 45%;
+      background: linear-gradient(180deg, #ffd179, #e8a856);
+      box-shadow: inset 0 -8px 0 #d09449;
+    }
+
+    .palm-trunk {
+      position: absolute;
+      left: 34%;
+      bottom: 58px;
+      width: 10px;
+      height: 52px;
+      border-radius: 8px;
+      transform-origin: bottom center;
+      background: linear-gradient(180deg, #89603b, #70492a);
+      animation: palm-sway 3.2s ease-in-out infinite;
+    }
+
+    .palm-leaf {
+      position: absolute;
+      left: 34%;
+      bottom: 104px;
+      width: 54px;
+      height: 18px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38a96f, #2f8757);
+      transform-origin: left center;
+      animation: palm-leaf-sway 2.8s ease-in-out infinite;
+    }
+
+    .palm-leaf.l2 {
+      transform: rotate(32deg);
+      animation-delay: -0.6s;
+    }
+
+    .palm-leaf.l3 {
+      transform: rotate(-28deg);
+      animation-delay: -1.1s;
+    }
+
+    .boat {
+      position: absolute;
+      left: 16%;
+      bottom: 30px;
+      width: 68px;
+      height: 24px;
+      border-radius: 8px 8px 12px 12px;
+      background: linear-gradient(180deg, #6f4f36, #533723);
+      animation: boat-bob 2.4s ease-in-out infinite;
+    }
+
+    .boat::before {
+      content: "";
+      position: absolute;
+      left: 30px;
+      bottom: 20px;
+      width: 3px;
+      height: 30px;
+      background: #f5f6f7;
+    }
+
+    .boat::after {
+      content: "";
+      position: absolute;
+      left: 33px;
+      bottom: 28px;
+      width: 20px;
+      height: 18px;
+      background: #fff8dd;
+      clip-path: polygon(0 0, 100% 50%, 0 100%);
+      transform-origin: left center;
+      animation: sail-flap 2.4s ease-in-out infinite;
+    }
+
+    .fish {
+      position: absolute;
+      left: 10px;
+      bottom: 14px;
+      width: 42px;
+      height: 18px;
+      border-radius: 16px 16px 12px 12px;
+      background: linear-gradient(90deg, #b4f6ff, #49cade);
+      opacity: 0.92;
+      z-index: 7;
+      pointer-events: none;
+      animation: fish-idle 3.6s ease-in-out infinite;
+    }
+
+    .fish::before {
+      content: "";
+      position: absolute;
+      right: -8px;
+      top: 4px;
+      width: 12px;
+      height: 9px;
+      background: #4ecce0;
+      clip-path: polygon(0 50%, 100% 0, 100% 100%);
+    }
+
+    .fish::after {
+      content: "";
+      position: absolute;
+      left: 17px;
+      top: -6px;
+      width: 12px;
+      height: 10px;
+      background: #7de2f2;
+      clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    }
+
+    .fish.jump {
+      animation: fish-jump 1.15s cubic-bezier(0.2, 0.65, 0.3, 1);
+    }
+
+    .chest {
+      position: absolute;
+      left: 58%;
+      bottom: 42px;
+      width: 42px;
+      height: 28px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #9b6733, #7a4a25);
+      box-shadow: inset 0 -4px 0 #5f381d;
+    }
+
+    .chest::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: -10px;
+      width: 42px;
+      height: 12px;
+      border-radius: 6px 6px 2px 2px;
+      background: linear-gradient(180deg, #b77b40, #8f5b2f);
+      transform-origin: left bottom;
+      transition: transform 0.35s ease;
+    }
+
+    .chest.open::before {
+      transform: rotate(-24deg) translateY(-5px);
+    }
+
+    .chest.open {
+      animation: chest-glow 1.1s ease-in-out infinite;
+    }
+
+    .spark-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    .particle {
+      position: absolute;
+      left: 50%;
+      bottom: 46px;
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      opacity: 0;
+      transform: translate(-50%, 0);
+      animation: burst 0.95s ease-out forwards;
+    }
+
+    .particle.coin {
+      background: radial-gradient(circle at 35% 30%, #fff7bf, #f9ce45 65%, #d59a22);
+      box-shadow: 0 0 6px #ffd664c2;
+    }
+
+    .particle.star {
+      background: #fff8db;
+      clip-path: polygon(50% 0, 61% 37%, 100% 38%, 68% 59%, 79% 100%, 50% 75%, 21% 100%, 32% 59%, 0 38%, 39% 37%);
+      box-shadow: 0 0 7px #fff1a9;
+    }
+
+    .particle.splash {
+      background: #ff8e7d;
+      width: 8px;
+      height: 8px;
+    }
+
+    .reward-rain {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 11;
+    }
+
+    .rain-coin {
+      position: absolute;
+      top: -20px;
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 35% 30%, #fff8bf, #f9cd45 66%, #c6851d);
+      box-shadow: 0 0 6px #ffe692c0;
+      animation: rain-fall 1.8s linear forwards;
+    }
+
+    .timer-wrap {
+      background: #dceff5;
+      border-radius: 999px;
+      height: 18px;
+      overflow: hidden;
+      border: 2px solid #cce2eb;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #57d3ba, #6bcf7e, #f4c857, #f28f4c, #e3634e);
+      transition: width 0.25s linear;
+    }
+
+    .timer-fill.danger {
+      animation: timer-blink 0.7s ease-in-out infinite;
+    }
+
+    .qa {
+      background: var(--card);
+      border: 2px solid #f1dfbc;
+      border-radius: 18px;
+      padding: 18px 16px;
+      text-align: center;
+    }
+
+    .qa.question-pop {
+      animation: question-pop 0.24s ease-out;
+    }
+
+    .qa.success-burst {
+      animation: success-pop 0.34s ease-out;
+    }
+
+    .qa.error-shake {
+      animation: error-shake 0.32s ease-in-out;
+    }
+
+    .mission {
+      font-size: 0.92rem;
+      margin-bottom: 8px;
+      color: #486979;
+    }
+
+    .question {
+      font-size: clamp(1.9rem, 5.8vw, 2.8rem);
+      margin: 5px 0 3px;
+      letter-spacing: 0.02em;
+      font-weight: 700;
+    }
+
+    .helper {
+      min-height: 1.4em;
+      margin-top: 4px;
+      color: #566e7d;
+      font-size: 0.96rem;
+    }
+
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .choice {
+      border: 2px solid #d4e6ef;
+      border-radius: 12px;
+      background: white;
+      color: var(--ink);
+      padding: 11px 8px;
+      font-size: 1.18rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .choice:hover {
+      transform: translateY(-1px);
+      border-color: #8abed2;
+      background: #f5fcff;
+    }
+
+    .choice:disabled {
+      cursor: default;
+      opacity: 0.76;
+      transform: none;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: white;
+    }
+
+    .btn-reset {
+      background: linear-gradient(110deg, #1d9178, #2674ab);
+    }
+
+    .btn-hint {
+      background: linear-gradient(110deg, #ef9e33, #df6f4f);
+    }
+
+    .btn:disabled {
+      filter: grayscale(0.5);
+      opacity: 0.65;
+      cursor: default;
+    }
+
+    .pillars {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      border: 2px solid #e5eef2;
+      padding: 12px;
+    }
+
+    .mini-title {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .progress-wrap {
+      height: 18px;
+      border-radius: 999px;
+      border: 2px solid #f3deb4;
+      background: #fff8e8;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, #ffd86d, #ffb247);
+      background-size: 170% 100%;
+      animation: progress-shimmer 2.8s linear infinite;
+      transition: width 0.2s ease;
+    }
+
+    .achieve {
+      margin-top: 9px;
+      font-weight: 700;
+      color: #8a6116;
+    }
+
+    .msg {
+      min-height: 1.4em;
+      font-size: 0.95rem;
+      margin-top: 8px;
+      color: #486676;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: #112c3d90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-box {
+      background: #fffaf0;
+      border: 3px solid #ffe0a2;
+      border-radius: 18px;
+      max-width: 460px;
+      width: 100%;
+      padding: 20px 16px;
+      text-align: center;
+    }
+
+    .level-banner {
+      position: fixed;
+      left: 50%;
+      top: 12px;
+      transform: translate(-50%, -130%);
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 2px solid #ffe09b;
+      background: linear-gradient(120deg, #fff8dc, #ffd77f);
+      color: #7f4b0d;
+      font-weight: 700;
+      box-shadow: 0 10px 22px #51320f38;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    .level-banner.show {
+      animation: banner-pop 1.8s ease forwards;
+    }
+
+    .modal h2 {
+      margin: 0 0 10px;
+      font-size: 1.5rem;
+    }
+
+    .final-stats {
+      margin: 10px 0 14px;
+      line-height: 1.7;
+      font-size: 1rem;
+    }
+
+    .restart {
+      background: linear-gradient(110deg, #ff935a, #ff5f5f);
+      color: white;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .ok {
+      color: var(--ok);
+      font-weight: 700;
+    }
+
+    .bad {
+      color: var(--bad);
+      font-weight: 700;
+    }
+
+    @keyframes cloud-drift {
+      0% { transform: translateX(-120px); }
+      100% { transform: translateX(1120px); }
+    }
+
+    @keyframes wave-slide {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(34px); }
+    }
+
+    @keyframes palm-sway {
+      0%, 100% { transform: rotate(-4deg); }
+      50% { transform: rotate(4deg); }
+    }
+
+    @keyframes palm-leaf-sway {
+      0%, 100% { margin-left: 0; }
+      50% { margin-left: 4px; }
+    }
+
+    @keyframes boat-bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    @keyframes sail-flap {
+      0%, 100% { transform: skewY(0deg); }
+      50% { transform: skewY(7deg); }
+    }
+
+    @keyframes chest-glow {
+      0%, 100% { filter: drop-shadow(0 0 0 #ffd97200); }
+      50% { filter: drop-shadow(0 0 10px #ffd972cc); }
+    }
+
+    @keyframes burst {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--dx)), calc(var(--dy) * -1)) scale(0.4) rotate(var(--rot));
+      }
+    }
+
+    @keyframes timer-blink {
+      0%, 100% { filter: saturate(1); }
+      50% { filter: saturate(1.4) brightness(1.08); }
+    }
+
+    @keyframes question-pop {
+      0% { transform: scale(0.98); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes success-pop {
+      0% { transform: scale(1); }
+      55% { transform: scale(1.02); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes error-shake {
+      0% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      50% { transform: translateX(5px); }
+      75% { transform: translateX(-4px); }
+      100% { transform: translateX(0); }
+    }
+
+    @keyframes progress-shimmer {
+      0% { background-position: 0% 0%; }
+      100% { background-position: 170% 0%; }
+    }
+
+    @keyframes score-bump {
+      0% { transform: scale(1); }
+      55% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes fire-pulse {
+      0%, 100% { box-shadow: inset 0 0 0 #0000; }
+      50% { box-shadow: inset 0 -16px 18px #ffdd8a88; }
+    }
+
+    @keyframes flame-flicker {
+      0%, 100% { transform: translateX(-50%) scale(1); }
+      50% { transform: translateX(-50%) scale(1.08, 0.9); }
+    }
+
+    @keyframes fish-idle {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-2px) rotate(-2deg); }
+    }
+
+    @keyframes fish-jump {
+      0% { opacity: 0.95; transform: translate(0, 0) rotate(-6deg); }
+      45% { opacity: 1; transform: translate(180px, -60px) rotate(-16deg); }
+      78% { opacity: 1; transform: translate(300px, 2px) rotate(6deg); }
+      100% { opacity: 0.2; transform: translate(330px, 10px) rotate(12deg); }
+    }
+
+    @keyframes rain-fall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+      8% { opacity: 1; }
+      100% { transform: translateY(240px) rotate(290deg); opacity: 0; }
+    }
+
+    @keyframes sunrise-flash {
+      0% { opacity: 0; }
+      30% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    @keyframes banner-pop {
+      0% { opacity: 0; transform: translate(-50%, -130%); }
+      15% { opacity: 1; transform: translate(-50%, 0); }
+      75% { opacity: 1; transform: translate(-50%, 0); }
+      100% { opacity: 0; transform: translate(-50%, -130%); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .scene-cloud,
+      .waves,
+      .palm-trunk,
+      .palm-leaf,
+      .boat,
+      .boat::after,
+      .fish,
+      .fish.jump,
+      .chest.open,
+      .progress-fill,
+      .timer-fill.danger,
+      .qa.question-pop,
+      .qa.success-burst,
+      .qa.error-shake,
+      .stat.score-bump,
+      .stat.on-fire,
+      .stat.on-fire::after,
+      .sunrise-flash.play,
+      .rain-coin,
+      .level-banner.show,
+      .particle {
+        animation: none !important;
+      }
+    }
+
+    @media (max-width: 740px) {
+      body {
+        padding: 8px;
+      }
+
+      .scene {
+        height: 122px;
+      }
+
+      .island {
+        width: 170px;
+        height: 60px;
+        left: 56%;
+      }
+
+      .boat {
+        left: 8%;
+      }
+
+      .palm-trunk {
+        left: 36%;
+      }
+
+      .palm-leaf {
+        left: 36%;
+      }
+
+      .chest {
+        left: 61%;
+      }
+
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .pillars {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="top">
+      <h1>Malfolgen Abenteuer - Schatzinsel</h1>
+      <p class="sub">Rette die Schatzinsel mit den richtigen Malaufgaben. Jede richtige Antwort bringt Sterne und Punkte.</p>
+    </section>
+
+    <section class="grid">
+      <div class="stat" id="score-stat">
+        <span class="label">Punkte</span>
+        <span class="value" id="score">0</span>
+      </div>
+      <div class="stat">
+        <span class="label">Leben</span>
+        <span class="value" id="lives">3</span>
+      </div>
+      <div class="stat" id="streak-stat">
+        <span class="label">Serie</span>
+        <span class="value" id="streak">0</span>
+      </div>
+      <div class="stat">
+        <span class="label">Level</span>
+        <span class="value" id="level">1</span>
+      </div>
+      <div class="stat">
+        <span class="label">Bester Score</span>
+        <span class="value" id="best-score">0</span>
+      </div>
+    </section>
+
+    <section class="play">
+      <div class="scene" id="scene">
+        <div class="sunrise-flash" id="sunrise-flash"></div>
+        <div class="scene-cloud"></div>
+        <div class="scene-cloud b"></div>
+        <div class="waves w1"></div>
+        <div class="waves w2"></div>
+        <div class="island"></div>
+        <div class="palm-trunk"></div>
+        <div class="palm-leaf"></div>
+        <div class="palm-leaf l2"></div>
+        <div class="palm-leaf l3"></div>
+        <div class="boat"></div>
+        <div class="fish" id="fish"></div>
+        <div class="chest" id="chest"></div>
+        <div class="spark-layer" id="spark-layer"></div>
+        <div class="reward-rain" id="reward-rain"></div>
+      </div>
+
+      <div class="timer-wrap">
+        <div class="timer-fill" id="timer-fill"></div>
+      </div>
+
+      <div class="qa">
+        <div class="mission" id="mission">Mission: Erreiche 150 Punkte fuer den grossen Schatz.</div>
+        <div class="question" id="question">7 x 8 = ?</div>
+        <div class="helper" id="helper"></div>
+      </div>
+
+      <div class="choices" id="choices"></div>
+
+      <div class="controls">
+        <button class="btn btn-hint" id="hint-btn">Hinweis (3)</button>
+        <button class="btn btn-reset" id="reset-btn">Neue Runde</button>
+      </div>
+
+      <div class="pillars">
+        <div class="card">
+          <h3 class="mini-title">Schatz-Fortschritt</h3>
+          <div class="progress-wrap">
+            <div class="progress-fill" id="goal-fill"></div>
+          </div>
+          <p class="achieve" id="badge">Abzeichen: Starter</p>
+        </div>
+
+        <div class="card">
+          <h3 class="mini-title">Coach-Nachricht</h3>
+          <p class="msg" id="message">Los geht's! Finde die richtige Antwort.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div class="level-banner" id="level-banner">Level 2 freigeschaltet!</div>
+
+  <section class="modal" id="game-over">
+    <div class="modal-box">
+      <h2>Runde beendet</h2>
+      <p>Stark gekaempft! Wiederhole die Runde und schlage deinen Rekord.</p>
+      <div class="final-stats" id="final-stats"></div>
+      <button class="restart" id="play-again">Nochmal spielen</button>
+    </div>
+  </section>
+
+  <script>
+    const GOAL_SCORE = 150;
+    const WIN_MESSAGES = [
+      "Super! Genau richtig.",
+      "Klasse gerechnet.",
+      "Treffer! Du bist im Flow.",
+      "Stark! Das war blitzschnell."
+    ];
+    const LOSE_MESSAGES = [
+      "Knapp vorbei. Nimm die naechste!",
+      "Nicht schlimm, weiter geht's.",
+      "Fast! Bleib dran.",
+      "Guter Versuch. Du schaffst das."
+    ];
+
+    const state = {
+      score: 0,
+      lives: 3,
+      streak: 0,
+      level: 1,
+      correct: 0,
+      asked: 0,
+      hints: 3,
+      timeLimit: 20,
+      timeLeft: 20,
+      timer: null,
+      nextTimer: null,
+      sceneTimer: null,
+      fishJumpTimer: null,
+      goalCelebrated: false,
+      locked: false,
+      current: null
+    };
+
+    const el = {
+      scoreStat: document.getElementById("score-stat"),
+      streakStat: document.getElementById("streak-stat"),
+      score: document.getElementById("score"),
+      lives: document.getElementById("lives"),
+      streak: document.getElementById("streak"),
+      level: document.getElementById("level"),
+      bestScore: document.getElementById("best-score"),
+      question: document.getElementById("question"),
+      qa: document.querySelector(".qa"),
+      helper: document.getElementById("helper"),
+      choices: document.getElementById("choices"),
+      timerFill: document.getElementById("timer-fill"),
+      goalFill: document.getElementById("goal-fill"),
+      sunriseFlash: document.getElementById("sunrise-flash"),
+      fish: document.getElementById("fish"),
+      chest: document.getElementById("chest"),
+      sparkLayer: document.getElementById("spark-layer"),
+      rewardRain: document.getElementById("reward-rain"),
+      badge: document.getElementById("badge"),
+      message: document.getElementById("message"),
+      hintBtn: document.getElementById("hint-btn"),
+      resetBtn: document.getElementById("reset-btn"),
+      mission: document.getElementById("mission"),
+      levelBanner: document.getElementById("level-banner"),
+      gameOver: document.getElementById("game-over"),
+      finalStats: document.getElementById("final-stats"),
+      playAgain: document.getElementById("play-again")
+    };
+
+    function rand(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function getBestScore() {
+      const raw = localStorage.getItem("malfolgen_best_score");
+      return raw ? Number(raw) : 0;
+    }
+
+    function saveBestScore(value) {
+      localStorage.setItem("malfolgen_best_score", String(value));
+    }
+
+    function getRangeByLevel(level) {
+      if (level <= 1) return { min: 1, max: 5, time: 20 };
+      if (level <= 2) return { min: 1, max: 10, time: 18 };
+      if (level <= 3) return { min: 2, max: 10, time: 16 };
+      if (level <= 4) return { min: 2, max: 12, time: 14 };
+      return { min: 3, max: 12, time: 12 };
+    }
+
+    function buildWrongAnswers(answer, a, b) {
+      const set = new Set();
+      const options = [b + 1, b - 1, a + 1, a - 1].filter((v) => v > 0);
+      for (const alt of options) {
+        set.add(a * alt);
+      }
+      set.delete(answer);
+      while (set.size < 3) {
+        const drift = rand(-12, 12);
+        if (drift !== 0) {
+          set.add(Math.max(1, answer + drift));
+        }
+      }
+      return Array.from(set).slice(0, 3);
+    }
+
+    function generateQuestion() {
+      const profile = getRangeByLevel(state.level);
+      state.timeLimit = profile.time;
+      state.timeLeft = profile.time;
+
+      const a = rand(profile.min, profile.max);
+      const b = rand(profile.min, profile.max);
+      const answer = a * b;
+      const wrongs = buildWrongAnswers(answer, a, b);
+      const choices = shuffle([answer, ...wrongs]);
+
+      state.current = { a, b, answer, choices };
+      state.locked = false;
+
+      el.question.textContent = `${a} x ${b} = ?`;
+      el.helper.textContent = "";
+      el.choices.innerHTML = "";
+      pulseQA("question-pop");
+      choices.forEach((choice) => {
+        const btn = document.createElement("button");
+        btn.className = "choice";
+        btn.textContent = choice;
+        btn.addEventListener("click", () => submitAnswer(choice, btn));
+        el.choices.appendChild(btn);
+      });
+
+      refreshTimerBar();
+      restartTimer();
+    }
+
+    function restartTimer() {
+      clearInterval(state.timer);
+      state.timer = setInterval(() => {
+        state.timeLeft -= 1;
+        refreshTimerBar();
+        if (state.timeLeft <= 0) {
+          clearInterval(state.timer);
+          if (!state.locked) {
+            timeoutQuestion();
+          }
+        }
+      }, 1000);
+    }
+
+    function refreshTimerBar() {
+      const pct = Math.max(0, (state.timeLeft / state.timeLimit) * 100);
+      el.timerFill.style.width = `${pct}%`;
+      if (pct <= 30) {
+        el.timerFill.classList.add("danger");
+      } else {
+        el.timerFill.classList.remove("danger");
+      }
+    }
+
+    function pulseQA(className) {
+      if (!el.qa) return;
+      el.qa.classList.remove("question-pop", "success-burst", "error-shake");
+      void el.qa.offsetWidth;
+      el.qa.classList.add(className);
+    }
+
+    function spawnSceneParticles(type, count) {
+      if (!el.sparkLayer) return;
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement("span");
+        p.className = `particle ${type}`;
+        p.style.setProperty("--dx", `${rand(-150, 150)}px`);
+        p.style.setProperty("--dy", `${rand(38, 120)}px`);
+        p.style.setProperty("--rot", `${rand(0, 360)}deg`);
+        p.style.bottom = `${rand(44, 56)}px`;
+        p.style.left = `${rand(52, 66)}%`;
+        p.style.animationDelay = `${i * 0.025}s`;
+        p.addEventListener("animationend", () => p.remove());
+        el.sparkLayer.appendChild(p);
+      }
+    }
+
+    function pulseStat(node, className) {
+      if (!node) return;
+      node.classList.remove(className);
+      void node.offsetWidth;
+      node.classList.add(className);
+    }
+
+    function setComboEffect() {
+      if (!el.streakStat) return;
+      if (state.streak >= 3) {
+        el.streakStat.classList.add("on-fire");
+      } else {
+        el.streakStat.classList.remove("on-fire");
+      }
+    }
+
+    function playSunriseFlash() {
+      if (!el.sunriseFlash) return;
+      el.sunriseFlash.classList.remove("play");
+      void el.sunriseFlash.offsetWidth;
+      el.sunriseFlash.classList.add("play");
+    }
+
+    function showLevelBanner(level) {
+      if (!el.levelBanner) return;
+      el.levelBanner.textContent = `Level ${level} freigeschaltet!`;
+      el.levelBanner.classList.remove("show");
+      void el.levelBanner.offsetWidth;
+      el.levelBanner.classList.add("show");
+    }
+
+    function spawnRewardRain(count) {
+      if (!el.rewardRain) return;
+      for (let i = 0; i < count; i++) {
+        const coin = document.createElement("span");
+        coin.className = "rain-coin";
+        coin.style.left = `${rand(4, 96)}%`;
+        coin.style.animationDelay = `${i * 0.035}s`;
+        coin.style.animationDuration = `${rand(13, 21) / 10}s`;
+        coin.addEventListener("animationend", () => coin.remove());
+        el.rewardRain.appendChild(coin);
+      }
+    }
+
+    function triggerFishJump() {
+      if (!el.fish) return;
+      clearTimeout(state.fishJumpTimer);
+      el.fish.classList.remove("jump");
+      void el.fish.offsetWidth;
+      el.fish.classList.add("jump");
+      state.fishJumpTimer = setTimeout(() => {
+        if (el.fish) el.fish.classList.remove("jump");
+      }, 1250);
+    }
+
+    function startAmbientScene() {
+      clearInterval(state.sceneTimer);
+      triggerFishJump();
+      state.sceneTimer = setInterval(() => {
+        triggerFishJump();
+      }, 4500);
+    }
+
+    function lockChoices() {
+      state.locked = true;
+      const nodes = el.choices.querySelectorAll("button");
+      nodes.forEach((node) => {
+        node.disabled = true;
+      });
+    }
+
+    function setMessage(text, type) {
+      el.message.textContent = text;
+      el.message.className = "msg";
+      if (type === "ok") el.message.classList.add("ok");
+      if (type === "bad") el.message.classList.add("bad");
+    }
+
+    function updateBadge() {
+      if (state.score >= 320) {
+        el.badge.textContent = "Abzeichen: Diamant";
+      } else if (state.score >= 220) {
+        el.badge.textContent = "Abzeichen: Gold";
+      } else if (state.score >= 140) {
+        el.badge.textContent = "Abzeichen: Silber";
+      } else if (state.score >= 70) {
+        el.badge.textContent = "Abzeichen: Bronze";
+      } else {
+        el.badge.textContent = "Abzeichen: Starter";
+      }
+    }
+
+    function updateLevel() {
+      state.level = Math.floor(state.correct / 5) + 1;
+    }
+
+    function renderStats() {
+      el.score.textContent = state.score;
+      el.lives.textContent = state.lives;
+      el.streak.textContent = state.streak;
+      el.level.textContent = state.level;
+      el.bestScore.textContent = getBestScore();
+      el.hintBtn.textContent = `Hinweis (${state.hints})`;
+      setComboEffect();
+
+      const goalPct = Math.min(100, (state.score / GOAL_SCORE) * 100);
+      el.goalFill.style.width = `${goalPct}%`;
+      if (state.score >= GOAL_SCORE) {
+        el.mission.textContent = "Mission geschafft! Schatzkiste geoeffnet.";
+        el.chest.classList.add("open");
+        if (!state.goalCelebrated) {
+          spawnRewardRain(24);
+          state.goalCelebrated = true;
+        }
+      } else {
+        el.mission.textContent = `Mission: Erreiche ${GOAL_SCORE} Punkte fuer den grossen Schatz.`;
+        el.chest.classList.remove("open");
+        state.goalCelebrated = false;
+      }
+      updateBadge();
+    }
+
+    function submitAnswer(value, clickedBtn) {
+      if (state.locked || !state.current) return;
+      lockChoices();
+      clearInterval(state.timer);
+      state.asked += 1;
+      const oldLevel = state.level;
+
+      const right = state.current.answer;
+      if (value === right) {
+        state.correct += 1;
+        state.streak += 1;
+        const bonus = Math.min(12, state.streak * 2);
+        state.score += 10 + state.level + bonus;
+        pulseStat(el.scoreStat, "score-bump");
+        clickedBtn.style.borderColor = "#50ae8d";
+        clickedBtn.style.background = "#dff7ee";
+        pulseQA("success-burst");
+        spawnSceneParticles("coin", 8);
+        spawnSceneParticles("star", 4);
+        triggerFishJump();
+        setMessage(WIN_MESSAGES[rand(0, WIN_MESSAGES.length - 1)], "ok");
+      } else {
+        state.lives -= 1;
+        state.streak = 0;
+        clickedBtn.style.borderColor = "#d0655b";
+        clickedBtn.style.background = "#fce8e6";
+
+        const nodes = el.choices.querySelectorAll("button");
+        nodes.forEach((node) => {
+          if (Number(node.textContent) === right) {
+            node.style.borderColor = "#50ae8d";
+            node.style.background = "#dff7ee";
+          }
+        });
+        pulseQA("error-shake");
+        spawnSceneParticles("splash", 6);
+        setMessage(`${LOSE_MESSAGES[rand(0, LOSE_MESSAGES.length - 1)]} (${state.current.a} x ${state.current.b} = ${right})`, "bad");
+      }
+
+      updateLevel();
+      if (state.level > oldLevel) {
+        showLevelBanner(state.level);
+        spawnSceneParticles("star", 8);
+      }
+      updateBestScore();
+      renderStats();
+      nextOrEnd();
+    }
+
+    function timeoutQuestion() {
+      if (state.locked || !state.current) return;
+      state.asked += 1;
+      state.lives -= 1;
+      state.streak = 0;
+      lockChoices();
+
+      const right = state.current.answer;
+      const nodes = el.choices.querySelectorAll("button");
+      nodes.forEach((node) => {
+        if (Number(node.textContent) === right) {
+          node.style.borderColor = "#50ae8d";
+          node.style.background = "#dff7ee";
+        }
+      });
+
+      pulseQA("error-shake");
+      spawnSceneParticles("splash", 7);
+      setMessage(`Zeit abgelaufen. Die richtige Antwort war ${right}.`, "bad");
+      updateBestScore();
+      renderStats();
+      nextOrEnd();
+    }
+
+    function updateBestScore() {
+      const best = getBestScore();
+      if (state.score > best) saveBestScore(state.score);
+    }
+
+    function nextOrEnd() {
+      if (state.lives <= 0) {
+        finishGame();
+        return;
+      }
+      state.nextTimer = setTimeout(() => {
+        generateQuestion();
+      }, 900);
+    }
+
+    function finishGame() {
+      clearInterval(state.timer);
+      clearInterval(state.sceneTimer);
+      clearTimeout(state.fishJumpTimer);
+      const accuracy = state.asked ? Math.round((state.correct / state.asked) * 100) : 0;
+      if (accuracy >= 80) spawnRewardRain(30);
+      el.finalStats.innerHTML = `
+        Punkte: <strong>${state.score}</strong><br>
+        Richtige Antworten: <strong>${state.correct}</strong><br>
+        Genauigkeit: <strong>${accuracy}%</strong><br>
+        Erreichtes Level: <strong>${state.level}</strong>
+      `;
+      el.gameOver.style.display = "flex";
+    }
+
+    function buildHint() {
+      if (!state.current) return;
+      const { a, b, answer } = state.current;
+      let split = Math.floor(b / 2);
+      if (split < 1) split = 1;
+      if (split === b) split = b - 1;
+      const rest = b - split;
+      el.helper.textContent = `Tipp: ${a} x ${b} = (${a} x ${split}) + (${a} x ${rest}) = ${answer}`;
+    }
+
+    function useHint() {
+      if (state.locked || state.hints <= 0) return;
+      state.hints -= 1;
+      buildHint();
+      renderStats();
+    }
+
+    function resetGame() {
+      clearInterval(state.timer);
+      clearTimeout(state.nextTimer);
+      clearInterval(state.sceneTimer);
+      clearTimeout(state.fishJumpTimer);
+      state.score = 0;
+      state.lives = 3;
+      state.streak = 0;
+      state.level = 1;
+      state.correct = 0;
+      state.asked = 0;
+      state.hints = 3;
+      state.goalCelebrated = false;
+      state.current = null;
+      state.locked = false;
+      if (el.sparkLayer) el.sparkLayer.innerHTML = "";
+      if (el.rewardRain) el.rewardRain.innerHTML = "";
+      if (el.levelBanner) el.levelBanner.classList.remove("show");
+      el.gameOver.style.display = "none";
+      playSunriseFlash();
+      startAmbientScene();
+      setMessage("Los geht's! Finde die richtige Antwort.");
+      renderStats();
+      generateQuestion();
+    }
+
+    el.hintBtn.addEventListener("click", useHint);
+    el.resetBtn.addEventListener("click", resetGame);
+    el.playAgain.addEventListener("click", resetGame);
+
+    resetGame();
+  </script>
+</body>
+</html>
